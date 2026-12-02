@@ -35,7 +35,7 @@ This is the 270 request. The result is the 271.
 | `providerTaxIdentifier` | Tax ID (EIN/TIN) of the billing organization | 9 digits, no dash | Organization settings / W-9 |
 | `providerLastName` | Provider last name, or organization name for a group | text | Provider record |
 | `providerType` | Kind of provider: sample uses `Professional` (versus facility) | enum **(verify allowed values)** | Derived from claim type: HCFA/CMS-1500 means Professional, UB-04 means facility |
-| `submitterIdentifier` | ID of the entity submitting the transaction | text | Given by Availity at onboarding; likely tied to your Customer ID **(verify)** |
+| `submitterIdentifier` | ID of the entity submitting the transaction | text | Given by Availity at onboarding **(still open: ask your Availity contact)** |
 | `placeOfServiceCode` | Where the service is done (CMS POS code): 11 office, 21 inpatient hospital, 22 outpatient hospital, 24 ambulatory surgical center | 2 digits | Booking sheet / encounter. For surgery bookings this is often 22 or 24. |
 
 ### Who is covered (the patient)
@@ -55,7 +55,7 @@ This is the 270 request. The result is the 271.
 | Field | Meaning | Format | Source |
 |---|---|---|---|
 | `asOfDate` | The date the coverage is checked for, which is the date of service (report header "Date of Service") | `YYYY-MM-DD` | Encounter DOS. Rerun if the DOS changes. |
-| `serviceTypes[]` | Which benefit categories to return, as X12 service type codes. `30` = general health benefit plan coverage. Your screenshot shows a benefit group "Ambulatory Service Center Facility - 13". Your team's purple notes (FAC, PROF, HH, PT, DME, ANES) map to separate codes. | array of codes | Fixed list per claim type. **(verify)** the exact code for each category in the X12 005010 service type list and Availity's enum, and whether one call can return all of them. |
+| `serviceTypes[]` | Which benefit categories to return, as X12 service type codes. `30` = general health benefit plan coverage. Your screenshot's "Ambulatory Service Center Facility - 13" is code `13`. See the verified code table below. | array of codes | A configurable list per claim type. Whether one call can request several is still open (payer dependent). |
 | `procedureCodes[]` | Optional CPT/HCPCS codes for a procedure-specific check (bundle example: `99213`) | array | Encounter service lines |
 
 ## 4. Fetch result: `GET /api/v1/coverages/{identifier}`
@@ -92,3 +92,19 @@ Sandbox body uses: `payerIdentifier`, `memberIdentifier`, `firstName`, `lastName
 | `SCB001` | `MBR1006` | Procedure-specific inquiry (`99213`) |
 | `HVH001` | `MBR1004` | High-deductible cost estimate |
 | `NSBP01` | `NOTFOUND-1001` | Member not found |
+
+## Service type codes (verified against the X12 list)
+
+| Code | Meaning | Matches your team's note |
+|---|---|---|
+| `30` | Health Benefit Plan Coverage | general |
+| `13` | Ambulatory Service Center Facility | FAC |
+| `98` | Professional (Physician) Visit - Office | PROF |
+| `CC` | Surgical Benefits - Professional (Physician) | PROF (surgical) |
+| `CD` | Surgical Benefits - Facility | FAC (surgical) |
+| `42` | Home Health Care | HH |
+| `AE` | Physical Medicine (`PT` is also commonly used) | PT |
+| `12` | Durable Medical Equipment Purchase | DME |
+| `7` | Anesthesia | ANES |
+
+Per-payer required fields and valid values should be read at runtime from the Configurations API, not hardcoded.

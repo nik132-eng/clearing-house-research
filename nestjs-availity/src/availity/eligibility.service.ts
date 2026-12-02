@@ -46,9 +46,10 @@ export class EligibilityService {
     const r = await this.call('POST', '/api/v1/coverages', body);
     if (r.status >= 400) throw new HttpException(r.json ?? 'coverage submit failed', r.status);
 
-    // ASSUMPTION (verify in sandbox): identifier is in the body as `id`/`identifier`, or the last segment of Location.
+    // Availity docs: the initial response is { coverages: [{ id, customerId, status, statusCode, ... }] }.
+    // Fallbacks cover the Extend sandbox in case its shape differs (confirm with a real response).
     const id =
-      r.json?.id ?? r.json?.identifier ?? r.headers.get('location')?.split('/').pop();
+      r.json?.coverages?.[0]?.id ?? r.json?.id ?? r.json?.identifier ?? r.headers.get('location')?.split('/').pop();
     if (!id) throw new HttpException('No identifier in coverage response', 502);
     return String(id);
   }
@@ -59,9 +60,12 @@ export class EligibilityService {
     while (Date.now() < deadline) {
       const r = await this.call('GET', `/api/v1/coverages/${encodeURIComponent(identifier)}`);
       if (r.status >= 400) throw new HttpException(r.json ?? 'coverage fetch failed', r.status);
-      // ASSUMPTION (verify): 202 or a status like IN_PROGRESS/PENDING means "not ready".
-      const status = String(r.json?.status ?? '').toUpperCase();
-      const pending = r.status === 202 || ['IN_PROGRESS', 'INPROGRESS', 'PENDING'].includes(status);
+      // Availity docs: statusCode "0" / status "In Progress" means keep polling with the same id.
+      // Every poll counts toward the transaction limit, so keep the interval modest.
+      const cov = r.json?.coverages?.[0] ?? r.json;
+      const statusCode = String(cov?.statusCode ?? '');
+      const status = String(cov?.status ?? '').toUpperCase().replace(/[\s_]/g, '');
+      const pending = r.status === 202 || statusCode === '0' || ['INPROGRESS', 'PENDING'].includes(status);
       if (!pending) return r.json;
       await sleep(intervalMs);
     }
