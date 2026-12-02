@@ -107,4 +107,3 @@ Sandbox body uses: `payerIdentifier`, `memberIdentifier`, `firstName`, `lastName
 | `12` | Durable Medical Equipment Purchase | DME |
 | `7` | Anesthesia | ANES |
 
-Per-payer required fields and valid values should be read at runtime from the Configurations API, not hardcoded.

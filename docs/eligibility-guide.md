@@ -56,20 +56,22 @@ Implemented in `nestjs-availity/src/availity/hold-rules.ts`.
 
 Always persist: request body, raw response, identifier, timestamp, who triggered it.
 
+## Scope: Availity Extend only
+
+Everything here follows the Extend sandbox bundle (`https://build.api.availity.com/sandbox`, paths under `/api/v1/`, token from `avlogin.availity.com` with scope `auth_extend_m2m`). Availity's older partner-portal APIs (`/availity/v1/...`) are a different product and are not used. Do not copy request or response shapes, status codes, limits or helper APIs from the partner docs into this project.
+
 ## Open items: closed and still open
 
-### Closed (from Availity and X12 documentation)
+### Closed
 
-- **Pending signal.** The initial `POST /coverages` response has `coverages[0]` with `id`, `customerId`, `status` ("In Progress") and `statusCode` ("0"). While `statusCode` is "0", poll `GET /coverages/{id}`; any other code is final, and error codes need the body examined. The service now uses `coverages[0].id` and `statusCode === "0"`. (Source: Availity developer portal docs; confirm the same shape in the Extend sandbox.)
-- **Customer ID.** The response carries `customerId`, which matches the "Customer ID" in the report header, so it no longer needs to come from config.
-- **Token lifetime and limits.** Access token is valid for five minutes. Every REST call counts toward transaction limits, including the token call and each poll; exceeding the limit returns HTTP 429. Cache the token and handle 429 with backoff.
-- **Service type codes.** From the X12 service type list: `30` Health Benefit Plan Coverage, `13` Ambulatory Service Center Facility, `7` Anesthesia, `12` DME Purchase, `42` Home Health Care, `98` Professional (Physician) Visit - Office, `AE` Physical Medicine, `CC` Surgical Benefits - Professional, `CD` Surgical Benefits - Facility. Physical therapy is also commonly sent as `PT`. See the table in `field-dictionary.md`.
-- **Per-payer required fields.** Do not hardcode them. Availity's Configurations API (`GET /availity/v1/configurations?payerId=<id>&type=270`) returns the validation rules for a payer, and the type parameter alone lists all payers supporting Coverages. Read it at runtime. This also answers which name, DOB and member ID a payer wants for dependents, per payer. (It is documented in the partner portal; it is not in your Extend bundle, so confirm availability on your plan.)
+- **Service type codes.** These are plain X12 codes, independent of the portal. `30` Health Benefit Plan Coverage, `13` Ambulatory Service Center Facility, `7` Anesthesia, `12` DME Purchase, `42` Home Health Care, `98` Professional (Physician) Visit - Office, `AE` Physical Medicine, `CC` Surgical Benefits - Professional, `CD` Surgical Benefits - Facility (physical therapy is also commonly sent as `PT`). See `field-dictionary.md`.
 
-### Still open (cannot be closed without your Availity account or real responses)
+### Still open (needs your Extend account or real sandbox responses)
 
-1. **Real response field paths.** Needs one saved `GET /coverages/{id}` per scenario; the mapper is blocked on this.
-2. **Whether one inquiry can request several service types** and which of them each payer returns. The X12 270 allows several, but payer support varies; test with Anthem.
-3. **Production token scope and `submitterIdentifier`.** Assigned by Availity on subscription approval and onboarding; ask your Availity Trading Partner Manager.
-4. **Whether the Medicare A secondary payer appears in the same call** as the Anthem response. Check on a real patient.
-5. **Whether the Extend sandbox bundle and the partner-portal API share the same request/response shape.** The bundle's paths (`/api/v1/coverages`) differ from the partner docs (`/availity/v1/coverages`).
+1. **Real response field paths** for `GET /api/v1/coverages/{identifier}`. The mapper is blocked on one saved response per scenario.
+2. **Identifier location** in the `POST /api/v1/coverages` response, and the **"still processing" signal** when polling. The service has marked, unverified fallbacks.
+3. **Several service types in one inquiry**, and which ones each payer returns. Test with Anthem.
+4. **Production token scope, `submitterIdentifier`, rate limits and token lifetime** for Extend. Ask Availity through your Extend onboarding.
+5. **Per-payer required fields** (for example what a dependent needs). Find out whether Extend offers a configuration or validation endpoint; none is in the bundle, so until then rely on the sandbox error responses.
+6. **Medicare A secondary payer** appearing in the same call as the Anthem response. Check on a real patient.
+7. **Customer ID on the report header.** Unknown whether the Extend response returns it; otherwise keep it in config.
