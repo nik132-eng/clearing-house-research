@@ -8,6 +8,9 @@ Research and reference implementation for integrating our medical billing platfo
 |---|---|
 | `docs/eligibility-guide.md` | End-to-end guide: how to run an eligibility check (270/271) with Availity and build the eligibility report |
 | `docs/field-dictionary.md` | Every request field: meaning, format, and where to get it in the billing system |
+| `docs/replication-plan.md` | Live (no hardcoding) eligibility report plan |
+| `reports/Availity Extend module research.md` | Deep research: all five modules mapped to Availity Extend, ID lookup, AI/MCP integration |
+| `research_notes/` | Per-topic notes behind that report (claims, remittance, eligibility/auth/IDs, MCP and AI) |
 | `nestjs-availity/` | NestJS skeleton: auth, eligibility call + polling, hold rules |
 
 Source of the API inventory: the **Availity Extend Sandbox Bundle** (Postman collection, base URL `https://build.api.availity.com/sandbox`). That bundle contains request bodies only, with no saved responses, so response field paths still have to be confirmed against a real sandbox response (see "Open items" in the guide).
