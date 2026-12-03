@@ -6,6 +6,7 @@ Research and reference implementation for integrating our medical billing platfo
 
 | Path | What it is |
 |---|---|
+| `docs/availity-integration-brief.md` | One-page brief: requirements, plan, findings, and the questions to confirm with Availity |
 | `docs/eligibility-guide.md` | End-to-end guide: how to run an eligibility check (270/271) with Availity and build the eligibility report |
 | `docs/field-dictionary.md` | Every request field: meaning, format, and where to get it in the billing system |
 | `docs/replication-plan.md` | Live (no hardcoding) eligibility report plan |
