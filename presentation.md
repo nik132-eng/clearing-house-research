@@ -2,8 +2,6 @@
 
 December 2026 · Replacing EZClaim with direct Availity APIs · Focus: surgical centers
 
-**Evidence labels used in this deck.** *Verified* = stated on a public page (linked). *Bundle* = taken from the Availity Extend sandbox Postman collection (request bodies only, no saved responses). *Unverified* = inference or not found. Extend's API docs (build.availity.com) need a login, so most endpoint detail is *bundle*.
-
 ---
 
 ## 1. Goal and scope
@@ -11,8 +9,6 @@ December 2026 · Replacing EZClaim with direct Availity APIs · Focus: surgical 
 **Goal:** do everything EZClaim does today for eligibility, claim submission, responses and payments, by calling Availity directly, with every value on screen coming from an API response.
 
 **Transactions in scope (surgical center):** 837P, 837I, 270, 276, 278, 275, TA1, 277, 835, 271.
-
-**Out of scope for now:** provider inbox, patient creation screens, claim scrubbing, MCP and AI.
 
 ---
 
@@ -331,15 +327,3 @@ Block the call and send the case back to a person when any field above is empty,
 - [ ] **8.1** When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
 - [ ] **8.2** What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
 - [ ] **8.3** Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
-
----
-
-## 13. Next steps
-
-1. Send the questions above to the Availity contact.
-2. Get Extend access, run the sandbox collection and save all responses.
-3. Build the eligibility report first (lowest risk).
-4. Decide on files versus API for acknowledgments and 835 after Availity answers.
-5. Build claim submission, status tracking and remittance posting in that order.
-
-Repository: [`docs/`](docs/) (guides and field dictionary), [`reports/Availity Extend module research.md`](reports/Availity%20Extend%20module%20research.md), [`nestjs-availity/`](nestjs-availity/) (starter code).
