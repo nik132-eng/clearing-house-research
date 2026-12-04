@@ -172,7 +172,70 @@ Prior auth standards: [Da Vinci CRD](https://hl7.org/fhir/us/davinci-crd/), [DTR
 
 ---
 
-## 10. Demo account and test plan
+## 10. Mandatory fields: what Availity needs from us
+
+**Evidence level.** The Extend sample bodies carry no "required" flags and no saved responses. So "mandatory" here means: **sent in every sample request for that endpoint (Bundle)**. Treat these as required until Availity confirms (Q1.4). Two sandbox error scenarios do show a field that is required: the remittance check search without `checkDateFrom`, and the claim edit check without `traceId` and `formatType`.
+
+### Eligibility: `POST /api/v1/coverages` (all 16 sent in all 10 samples)
+
+| Field | Our source | Notes |
+|---|---|---|
+| `payerIdentifier` | `GET /payer-list` | Never guess |
+| `memberIdentifier` | HCFA 1a | As on the card |
+| `patientFirstName`, `patientLastName` | HCFA 2 | |
+| `patientBirthDate` | HCFA 3 | YYYY-MM-DD |
+| `patientGender` | HCFA 3 | |
+| `patientState` | HCFA 5 | |
+| `subscriberRelationshipCode` | HCFA 6 | 18, 01, 19, G8 |
+| `asOfDate` | HCFA 24A | Date of service |
+| `placeOfServiceCode` | HCFA 24B | |
+| `serviceTypes` | Our configuration | For example 30, 13 |
+| `providerNpi`, `providerLastName` | HCFA 33a, 33 | An invalid NPI gave the "missing or invalid provider" sandbox case |
+| `providerTaxIdentifier` | HCFA 25 | |
+| `providerType` | Claim type | Professional or Institutional |
+| `submitterIdentifier` | Availity account | |
+
+Optional: `procedureCodes[]` (procedure-specific check). Not sent in any sample: group number, middle name, address, subscriber name when the patient is not the subscriber. **Open:** who supplies the subscriber's name and birth date when the patient is a dependent (Q1.5).
+
+### Claim submission: `POST /api/v1/claims` (type `"PC"`)
+
+| Group | Fields sent in both samples |
+|---|---|
+| Envelope | `type`, `customerIdentifier`, `payerIdentifier` |
+| Payer | `identifier`, `claimFilingIndicatorCode`, `responsibilitySequenceCode` |
+| Billing provider | `npi`, `lastName`, `taxIdentifier.ein`, `specialtyCode`, full address, `contactInformation` (name, phone, email, fax) |
+| Subscriber | `memberIdentifier`, `groupNumber` |
+| Patient | name, `birthDate`, `genderCode`, address, `subscriberRelationshipCode` |
+| Claim | `controlNumber` (unique), `placeOfServiceCode`, `frequencyTypeCode`, `benefitsAssignmentCertification`, `informationReleaseCode`, `providerAcceptAssignmentCode`, `providerSignatureOnFile`, `diagnoses[].code` |
+| Service lines | `procedureCode`, `amount`, `quantity`, `quantityTypeCode`, `fromDate`, `toDate`, `placeOfServiceCode`, `diagnosisCodePointer1` (and 2) |
+
+Not in the samples, so unknown whether accepted: modifiers, rendering and referring providers, prior authorization number, secondary payer.
+
+### Status, remittance and other calls
+
+| Endpoint | Fields sent in every sample |
+|---|---|
+| `claim-status/detailSearch` | `payerIdentifier`, `providerNpi`, `providerTaxIdentifier`, `claimNumber`, `claimIndex`, `parentTransactionIdentifier`, `requestType` |
+| `claim-status/summarySearch` | `payerIdentifier`, `providerNpi`, `providerTaxIdentifier`, `memberIdentifier`, `fromDate`, `toDate`, `requestType` |
+| `claim-status/searchBy276` | payer, provider NPI, last name and tax ID, patient name, birth date, gender, member ID, `claimNumber`, `patientAccountNumber`, dates, `submitterIdentifier`, `submitterLastName` |
+| `remittance/checks/search` | `payerIdentifier`, `organizationIdentifier`, `npi`, `taxIdentifier`, `checkValue`, `checkDateTo`, plus **`checkDateFrom` (required, error case)** |
+| `remittance/claims/search` | payer, organization, NPI, tax ID, check date range, service date range, `totalChargeValue`, `totalPaidValue` |
+| `payment-accuracy/x12/edits` | `payload`, `payerIdentifier`, `customerIdentifier`, `lineOfBusiness`, plus **`traceId` and `formatType` (required, error case)** |
+
+### Always required for any call
+
+- **Token:** `client_id` and `client_secret` from the Availity application, scope `auth_extend_m2m`, refreshed before expiry.
+- **Provider identity:** NPI and tax ID of the billing provider, kept in organization settings, one record per surgical center.
+- **Availity identifiers:** `customerIdentifier`, `organizationIdentifier`, `submitterIdentifier`. Where to find them is question Q1.1.
+- **Payer IDs:** from the payer list, plus any per-payer enrollment (transaction enrollment) before production claims or remittance.
+
+### Validate before sending
+
+Block the call and send the case back to a person when any field above is empty, the NPI is not 10 digits, the date is not a valid date, or the control number was already used. This avoids spending calls on requests the sandbox would reject.
+
+---
+
+## 11. Demo account and test plan
 
 **What the sandbox gives us (bundle):** canned answers keyed by fixed test values, not real payer behavior.
 
@@ -208,12 +271,14 @@ Prior auth standards: [Da Vinci CRD](https://hl7.org/fhir/us/davinci-crd/), [DTR
 
 ---
 
-## 11. Questions for Availity
+## 12. Questions for Availity
 
 **1. Account and access**
 1. Where in Extend and Availity Essentials do we find the client ID and secret, `customerIdentifier`, `submitterIdentifier` and `organizationIdentifier`? Are they the same as the Essentials Customer ID and organization ID?
 2. Can one platform serve several provider organizations with one set of credentials?
 3. What are the production base URL, token lifetime, rate limits and polling guidance?
+4. Which request fields are mandatory per endpoint (`/coverages`, `/claims`, claim status, remittance), and is there a schema or OpenAPI file we can download?
+5. For a dependent patient, which subscriber fields (name, birth date, member ID) must we send to `/coverages`, and does each payer need different ones?
 
 **2. Claims**
 1. Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
@@ -248,7 +313,7 @@ Prior auth standards: [Da Vinci CRD](https://hl7.org/fhir/us/davinci-crd/), [DTR
 
 ---
 
-## 12. Next steps
+## 13. Next steps
 
 1. Send the questions above to the Availity contact.
 2. Get Extend access, run the sandbox collection and save all responses.
