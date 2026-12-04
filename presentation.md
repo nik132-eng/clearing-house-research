@@ -300,6 +300,7 @@ Block the call and send the case back to a person when any field above is empty,
 **2. Claims**
 - [ ] **2.1** Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
 - [ ] **2.2** How do we resubmit, replace or void a claim?
+- [ ] **2.3** We want to use the claim validation call (`POST /payment-accuracy/x12/edits`), but we do not understand its request, so please explain it simply, field by field. We send a `payload` that looks like raw X12 (`ISA*00*...`). How do we produce that payload: do we build the 837 file ourselves, or does Availity create it from our claim JSON? What exactly goes in `payload`? What are `traceIdentifier` and `customerIdentifier`, and where do we get them? What is `payerIdentifier`, and what are the valid `lineOfBusiness` values? Which fields are mandatory (the sandbox complained when `traceId` and `formatType` were missing)? What does the response return, and how do we use it before sending a claim? A worked example would help.
 
 **3. Eligibility**
 - [ ] **3.1** Which fields are required versus optional in `POST /coverages`, and what do responses look like?
@@ -312,6 +313,7 @@ Block the call and send the case back to a person when any field above is empty,
 
 **5. Payments**
 - [ ] **5.1** We are expecting the 835 response as JSON. Do we get everything EZClaim gives us today: the raw 835 file, trace number (TRN02), payment date, provider-level adjustments (PLB), adjustment group codes, reason codes and remark codes, rendering NPI? And how can we use this JSON in our system for bundle (batch) payment processing, one check paying many claims?
+- [ ] **5.2** In the remittance search result, which value do we pass as the claim number to the remittance claim-details call? Is it the payer claim number, our patient control number, or another ID, and how do we link a payment back to the claim we submitted?
 
 **6. Better way and gaps**
 - [ ] **6.1** Should we use an Availity EDI channel (files) alongside Extend for acknowledgments and 835, as EZClaim does today?
