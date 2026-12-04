@@ -289,7 +289,7 @@ Block the call and send the case back to a person when any field above is empty,
 
 ---
 
-## 12. Questions for Availity
+## 12. Questions for the Availity team
 
 **1. Account and access**
 - [ ] **1.1** Where in Extend and Availity Essentials do we find the client ID and secret, `customerIdentifier`, `submitterIdentifier` and `organizationIdentifier`? Are they the same as the Essentials Customer ID and organization ID?
@@ -329,3 +329,25 @@ Block the call and send the case back to a person when any field above is empty,
 - [ ] **8.1** When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
 - [ ] **8.2** What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
 - [ ] **8.3** Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
+
+---
+
+## 13. Questions for our own team and other parties (not Availity)
+
+**A. Our product and business team**
+- [ ] **A.1** Which payers, claim types (professional, institutional) and monthly volumes do the surgical centers use today? This decides which Availity calls we test first.
+- [ ] **A.2** Which EZClaim files and reports do we use today (acknowledgments, 835, reports), and who uses each one? Anything nobody uses can be dropped.
+- [ ] **A.3** Which benefit report sections must be on screen, and which portal-only buttons (Certificate of Coverage, Language Preference, Patient Attribution) can be dropped?
+- [ ] **A.4** Who owns the Availity account and Essentials administration, and who can approve payer enrollments and ERA enrollment?
+
+**B. Compliance and data**
+- [ ] **B.1** Are we allowed to put any real patient data in a sandbox, and do we need a BAA with Availity before production?
+- [ ] **B.2** Where must tokens, client secrets and raw 835 data be stored, and how long must we keep them?
+
+**C. EZClaim and TriZetto (during the move)**
+- [ ] **C.1** Can EZClaim keep running in parallel while we test, and what is the cut-over plan per surgical center?
+- [ ] **C.2** Which payer-specific rules or mappings live inside EZClaim or TriZetto today that we must copy (payer IDs, service types, hold rules)?
+
+**D. Payers and surgical centers**
+- [ ] **D.1** Which payers need individual enrollment (ERA, claims) before they will send us data through Availity?
+- [ ] **D.2** For each surgical center, who supplies the NPI, tax ID and contact details we send, and who confirms they are correct?
