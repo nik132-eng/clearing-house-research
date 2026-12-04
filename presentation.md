@@ -312,6 +312,11 @@ Block the call and send the case back to a person when any field above is empty,
 2. Is any sandbox allowed to hold real patient data?
 3. Can we get the Extend API specification?
 
+**8. Support and coordination**
+1. When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
+2. What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
+3. Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
+
 ---
 
 ## 13. Next steps
