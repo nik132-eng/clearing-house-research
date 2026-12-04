@@ -27,6 +27,28 @@ December 2026 · Replacing EZClaim with direct Availity APIs · Focus: surgical 
 
 ---
 
+## 2b. The flow we need
+
+```mermaid
+sequenceDiagram
+    participant P as Our platform
+    participant A as Availity
+    participant I as Insurer
+    P->>I: 1. Is the patient covered? Eligibility 270 / 271
+    I-->>P: Coverage and benefits
+    P->>A: 2. Check the claim for errors (claim edits, before sending)
+    A-->>P: Edit results
+    P->>I: 3. Submit the claim (837), via Availity
+    A-->>P: Availity replies: received (received is not accepted or paid)
+    P->>I: 4. Where is the claim? Claim status 276 / 277
+    I-->>P: Status
+    I-->>P: 5. Payment details come back: remittance 835 / ERA
+```
+
+Steps 1 and 4 go between our platform and the insurer; step 2 is checked with Availity before sending; step 3 returns only "received" from Availity, so acceptance and payment come from steps 4 and 5.
+
+---
+
 ## 3. A. HCFA values we can use for the eligibility check
 
 Form reference: [NUCC 1500 instruction manual](https://www.nucc.org/index.php/1500-claim-form-mainmenu-35/1500-instructions-mainmenu-42). Request: `POST /api/v1/coverages` ([Extend portal](https://build.availity.com), login needed).
@@ -93,7 +115,7 @@ Service type codes ([X12 list](https://stedi.com/edi/x12-004050/element/1365)): 
 | `serviceLines[]` (code, charge, units, dates, diagnosis pointers) | HCFA 24A to 24G |
 | `customerIdentifier`, `payerIdentifier` | Availity account; payer mapping |
 
-**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. The `type` list also has FC (facility claim), which may be the institutional route (Q2.4). All unverified: ask (Q2.1 to Q2.3).
+**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. The `type` list also has FC (facility claim), which may be the institutional route. All unverified: ask (Q2.1, Q2.2).
 
 ---
 
@@ -102,7 +124,7 @@ Service type codes ([X12 list](https://stedi.com/edi/x12-004050/element/1365)): 
 | Transaction | Extend endpoint (bundle) | File or JSON | Enough for our use? |
 |---|---|---|---|
 | 837P send | `POST /claims`, `GET /claims` | JSON | Likely; modifiers and providers unconfirmed |
-| 837I send | possibly `type: "FC"` (facility claim); no sample body in the bundle | unknown | **Unknown**; ask (Q2.4) |
+| 837I send | possibly `type: "FC"` (facility claim); no sample body in the bundle | unknown | **Unknown**; check in the sandbox |
 | 270 / 271 | `POST /coverages`, `GET /coverages/{id}` | JSON | Likely; response fields unverified |
 | 276 / 277 status | `/claim-status/detailSearch`, `summarySearch`, `searchBy276`, `valueAdds277` | JSON | Likely for status; rejection detail unverified |
 | 278 prior auth | FHIR flow `/prior-auth/fhir/r4/` (CRD, DTR, PAS) | JSON (FHIR) | Different shape than X12 278; ask |
@@ -174,7 +196,7 @@ Prior auth standards: [Da Vinci CRD](https://hl7.org/fhir/us/davinci-crd/), [DTR
 
 ## 10. Mandatory fields: what Availity needs from us
 
-**Evidence level.** The Extend sample bodies carry no "required" flags and no saved responses. So "mandatory" here means: **sent in every sample request for that endpoint (Bundle)**. Treat these as required until Availity confirms (Q1.4). Two sandbox error scenarios do show a field that is required: the remittance check search without `checkDateFrom`, and the claim edit check without `traceId` and `formatType`.
+**Evidence level.** The Extend sample bodies carry no "required" flags and no saved responses. So "mandatory" here means: **sent in every sample request for that endpoint (Bundle)**. Treat these as required until Availity confirms (Q1.3). Two sandbox error scenarios do show a field that is required: the remittance check search without `checkDateFrom`, and the claim edit check without `traceId` and `formatType`.
 
 ### Eligibility: `POST /api/v1/coverages` (all 16 sent in all 10 samples)
 
@@ -195,7 +217,7 @@ Prior auth standards: [Da Vinci CRD](https://hl7.org/fhir/us/davinci-crd/), [DTR
 | `providerType` | Claim type | Professional or Institutional |
 | `submitterIdentifier` | Availity account | |
 
-Optional: `procedureCodes[]` (procedure-specific check). Not sent in any sample: group number, middle name, address, subscriber name when the patient is not the subscriber. **Open:** who supplies the subscriber's name and birth date when the patient is a dependent (Q1.5).
+Optional: `procedureCodes[]` (procedure-specific check). Not sent in any sample: group number, middle name, address, subscriber name when the patient is not the subscriber. **Open:** who supplies the subscriber's name and birth date when the patient is a dependent (Q1.4).
 
 ### Claim submission: `POST /api/v1/claims` (type `"PC"`)
 
@@ -274,48 +296,41 @@ Block the call and send the case back to a person when any field above is empty,
 ## 12. Questions for Availity
 
 **1. Account and access**
-1. Where in Extend and Availity Essentials do we find the client ID and secret, `customerIdentifier`, `submitterIdentifier` and `organizationIdentifier`? Are they the same as the Essentials Customer ID and organization ID?
-2. Can one platform serve several provider organizations with one set of credentials?
-3. What are the production base URL, token lifetime, rate limits and polling guidance?
-4. Which request fields are mandatory per endpoint (`/coverages`, `/claims`, claim status, remittance), and is there a schema or OpenAPI file we can download?
-5. For a dependent patient, which subscriber fields (name, birth date, member ID) must we send to `/coverages`, and does each payer need different ones?
+- [ ] **1.1** Where in Extend and Availity Essentials do we find the client ID and secret, `customerIdentifier`, `submitterIdentifier` and `organizationIdentifier`? Are they the same as the Essentials Customer ID and organization ID?
+- [ ] **1.2** What are the production base URL, token lifetime, rate limits and polling guidance?
+- [ ] **1.3** Which request fields are mandatory per endpoint (`/coverages`, `/claims`, claim status, remittance), and is there a schema or OpenAPI file we can download?
+- [ ] **1.4** For a dependent patient, which subscriber fields (name, birth date, member ID) must we send to `/coverages`, and does each payer need different ones?
 
 **2. Claims**
-1. Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
-2. Is there an institutional (837I) endpoint? Which `type` value? For surgical centers, which payers need professional versus institutional format?
-3. How do we resubmit, replace or void a claim?
-4. How are institutional claims processed? The `type` field in the claim submit and retry-accepted-claim requests lists seven values: PC (professional claim), FC (facility claim), DC (dental claim), PE (professional encounter), FE (facility encounter), DE (dental encounter) and DP (dental predetermination). None is named "institutional". Is FC (facility claim) the 837I equivalent? Does it use the same `POST /claims` body as PC, or a different one (facility fields such as type of bill, revenue codes, admission and discharge dates)? Which of these do surgical centers use, and when do encounter types (PE, FE) apply instead?
+- [ ] **2.1** Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
+- [ ] **2.2** How do we resubmit, replace or void a claim?
 
 **3. Eligibility**
-1. Which fields are required versus optional in `POST /coverages`, and what do responses look like?
-2. Which NPI should we send for a surgical center: facility or billing?
-3. Can one request ask for several service types? Which does each payer return?
-4. Is the secondary payer (coordination of benefits) returned in the same response?
-5. What are the valid `lineOfBusiness` values?
+- [ ] **3.1** Which fields are required versus optional in `POST /coverages`, and what do responses look like?
+- [ ] **3.2** Which NPI should we send for a surgical center: facility or billing?
+- [ ] **3.3** Can one request ask for several service types? Which does each payer return?
+- [ ] **3.4** Is the secondary payer (coordination of benefits) returned in the same response?
 
 **4. Responses**
-1. How do TA1, 999 and 277CA outcomes reach us (response, polling, file, event)? Is there a "no response" status?
-2. What do the four claim-status calls return, and how do results link to the request (the saved GET calls show no ID)?
+- [ ] **4.1** How do TA1, 999 and 277CA outcomes reach us (response, polling, file, event)? Is there a "no response" status?
 
 **5. Payments**
-1. Does remittance return raw 835, trace number (TRN02), payment date, provider-level adjustments, adjustment group codes, reason and remark codes and rendering NPI?
-2. Is 835 enrollment needed for each payer, and for other transactions?
+- [ ] **5.1** We are expecting the 835 response as JSON. Do we get everything EZClaim gives us today: the raw 835 file, trace number (TRN02), payment date, provider-level adjustments (PLB), adjustment group codes, reason codes and remark codes, rendering NPI? And how can we use this JSON in our system for bundle (batch) payment processing, one check paying many claims?
 
 **6. Better way and gaps**
-1. Should we use an Availity EDI channel (files) alongside Extend for acknowledgments and 835, as EZClaim does today?
-2. When will 275 attachments arrive, and how do we send attachments until then?
-3. What are EPR and DPR reports in this context?
-4. How does 278 prior authorization map to the FHIR flow for our payers?
+- [ ] **6.1** Should we use an Availity EDI channel (files) alongside Extend for acknowledgments and 835, as EZClaim does today?
+- [ ] **6.2** When will 275 attachments arrive, and how do we send attachments until then?
+- [ ] **6.3** What are EPR and DPR reports in this context?
 
 **7. Demo and testing**
-1. Can we get a demo account with realistic test patients and saved responses for every endpoint?
-2. Is any sandbox allowed to hold real patient data?
-3. Can we get the Extend API specification?
+- [ ] **7.1** Can we get a demo account with realistic test patients and saved responses for every endpoint?
+- [ ] **7.2** Is any sandbox allowed to hold real patient data?
+- [ ] **7.3** Can we get the Extend API specification?
 
 **8. Support and coordination**
-1. When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
-2. What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
-3. Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
+- [ ] **8.1** When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
+- [ ] **8.2** What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
+- [ ] **8.3** Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
 
 ---
 
