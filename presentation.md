@@ -93,7 +93,7 @@ Service type codes ([X12 list](https://stedi.com/edi/x12-004050/element/1365)): 
 | `serviceLines[]` (code, charge, units, dates, diagnosis pointers) | HCFA 24A to 24G |
 | `customerIdentifier`, `payerIdentifier` | Availity account; payer mapping |
 
-**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. All unverified: ask (Q2.1 to Q2.3).
+**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. The `type` list also has FC (facility claim), which may be the institutional route (Q2.4). All unverified: ask (Q2.1 to Q2.3).
 
 ---
 
@@ -102,7 +102,7 @@ Service type codes ([X12 list](https://stedi.com/edi/x12-004050/element/1365)): 
 | Transaction | Extend endpoint (bundle) | File or JSON | Enough for our use? |
 |---|---|---|---|
 | 837P send | `POST /claims`, `GET /claims` | JSON | Likely; modifiers and providers unconfirmed |
-| 837I send | none found | n/a | **No**; ask |
+| 837I send | possibly `type: "FC"` (facility claim); no sample body in the bundle | unknown | **Unknown**; ask (Q2.4) |
 | 270 / 271 | `POST /coverages`, `GET /coverages/{id}` | JSON | Likely; response fields unverified |
 | 276 / 277 status | `/claim-status/detailSearch`, `summarySearch`, `searchBy276`, `valueAdds277` | JSON | Likely for status; rejection detail unverified |
 | 278 prior auth | FHIR flow `/prior-auth/fhir/r4/` (CRD, DTR, PAS) | JSON (FHIR) | Different shape than X12 278; ask |
@@ -284,6 +284,7 @@ Block the call and send the case back to a person when any field above is empty,
 1. Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
 2. Is there an institutional (837I) endpoint? Which `type` value? For surgical centers, which payers need professional versus institutional format?
 3. How do we resubmit, replace or void a claim?
+4. How are institutional claims processed? The `type` field in the claim submit and retry-accepted-claim requests lists seven values: PC (professional claim), FC (facility claim), DC (dental claim), PE (professional encounter), FE (facility encounter), DE (dental encounter) and DP (dental predetermination). None is named "institutional". Is FC (facility claim) the 837I equivalent? Does it use the same `POST /claims` body as PC, or a different one (facility fields such as type of bill, revenue codes, admission and discharge dates)? Which of these do surgical centers use, and when do encounter types (PE, FE) apply instead?
 
 **3. Eligibility**
 1. Which fields are required versus optional in `POST /coverages`, and what do responses look like?
