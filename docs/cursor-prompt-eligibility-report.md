@@ -18,9 +18,10 @@ Work in three phases and stop at the end of phases 1 and 2.
 
 1. **Think first, then check, then implement.** In this order: understand the request, check the existing code, say what you will do, then build. Do not write code before you have checked how the app already does the same kind of thing.
 2. **Follow our existing code base, not a new design.** Copy the structure we already use: module layout, naming, DTO and entity style, config service, error handling, logging, queue or cron patterns, API response format, frontend components and routing. If the existing Availity integration or an existing "pull from Availity" page or flow already does part of this, extend it instead of adding a parallel one. Only add a new pattern when nothing existing fits, and say why.
-3. **Do not overthink.** Pick the simplest option that fits the existing code. Do not add layers, abstractions or generic frameworks we do not already use.
-4. **Ask when you need guidance.** If two options are reasonable, or the code does not show the answer, ask me with a short question and your recommended option. Do not stall on small things: decide, note the decision in the plan, and continue.
-5. **Before you implement, tell me in the plan:** where you think each piece should live (files and modules), what you will implement, what you will reuse, and what you will not touch. Wait for my answer, then implement.
+3. **Reuse the clearinghouse integration module and add the eligibility work there.** We have already built an eligibility check inside the clearinghouse integration module. Do not create a new module or a second Availity client. Find the existing eligibility check (request building, Availity call, stored result, endpoints, screen), reuse it, and add the missing pieces to it: the full request builder with mandatory-field validation, raw response storage, the mapper, the report model, hold rules, and the report screen. In the plan, list what that existing eligibility code already does and what is missing, so we change only the gaps. Do not rewrite working code.
+4. **Do not overthink.** Pick the simplest option that fits the existing code. Do not add layers, abstractions or generic frameworks we do not already use.
+5. **Ask when you need guidance.** If two options are reasonable, or the code does not show the answer, ask me with a short question and your recommended option. Do not stall on small things: decide, note the decision in the plan, and continue.
+6. **Before you implement, tell me in the plan:** where you think each piece should live (files and modules), what you will implement, what you will reuse, and what you will not touch. Wait for my answer, then implement.
 
 ## Hard rules
 
@@ -38,7 +39,7 @@ Work in three phases and stop at the end of phases 1 and 2.
 
 Read, do not change:
 
-1. The clearinghouse module and any Availity code: modules, services, controllers, DTOs, entities, migrations, queue or cron jobs.
+1. The clearinghouse integration module, especially the existing eligibility check, and any other Availity code: modules, services, controllers, DTOs, entities, migrations, queue or cron jobs.
 2. Configuration: env files and config service, how Availity credentials, base URL and token caching are handled today, which environment variables exist, how secrets are stored.
 3. Existing data model: patient, insurance policy, claim (HCFA or CMS-1500 data), organization or provider settings (NPI, tax ID, name), and anything that already stores eligibility results.
 4. How the frontend shows existing eligibility or insurance information, and what UI library and patterns it uses.
@@ -46,7 +47,7 @@ Read, do not change:
 
 Then produce a written plan (`docs/eligibility-report-plan.md` in the application repo) with:
 
-- What already exists and can be reused, and what is missing.
+- What the existing eligibility check in the clearinghouse module already does, what can be reused as is, and what is missing (a gap table).
 - For each part of the report: the exact existing file or module you will extend or copy the pattern from, or a short reason there is none.
 - Proposed module and file layout, following existing conventions.
 - A short "what I will implement / what I will not" list.
@@ -155,7 +156,7 @@ Source key: **API** = Availity coverage response (field paths unverified), **OUR
 
 ## Questions you must ask me before implementing (add any more you find)
 
-1. Where should the plan and new module live, and should the existing Availity code be reused or replaced?
+1. Where in the clearinghouse integration module should each new piece go? (Default: reuse and extend the existing eligibility check there; ask me before replacing anything.)
 2. Is there an existing "pull from Availity" page or flow that this report should extend, and which one? Which database table holds policy and claim (HCFA) data, and which fields map to the mandatory request fields?
 3. How is the organization (surgical center) NPI and tax ID stored, and is there one record per center?
 4. Which Availity IDs (customer, submitter, organization) are already stored, and where?
