@@ -14,6 +14,14 @@ Work in three phases and stop at the end of phases 1 and 2.
 2. **Implement** only after I answer. Small commits.
 3. **Report back**: what is done, what is not covered, what needs real sandbox responses.
 
+## How to work (read first)
+
+1. **Think first, then check, then implement.** In this order: understand the request, check the existing code, say what you will do, then build. Do not write code before you have checked how the app already does the same kind of thing.
+2. **Follow our existing code base, not a new design.** Copy the structure we already use: module layout, naming, DTO and entity style, config service, error handling, logging, queue or cron patterns, API response format, frontend components and routing. If the existing Availity integration or an existing "pull from Availity" page or flow already does part of this, extend it instead of adding a parallel one. Only add a new pattern when nothing existing fits, and say why.
+3. **Do not overthink.** Pick the simplest option that fits the existing code. Do not add layers, abstractions or generic frameworks we do not already use.
+4. **Ask when you need guidance.** If two options are reasonable, or the code does not show the answer, ask me with a short question and your recommended option. Do not stall on small things: decide, note the decision in the plan, and continue.
+5. **Before you implement, tell me in the plan:** where you think each piece should live (files and modules), what you will implement, what you will reuse, and what you will not touch. Wait for my answer, then implement.
+
 ## Hard rules
 
 - **No hardcoded values on the report.** Every value shown comes from an Availity API response, from our own database or settings, or from a clearly named configuration value.
@@ -39,7 +47,9 @@ Read, do not change:
 Then produce a written plan (`docs/eligibility-report-plan.md` in the application repo) with:
 
 - What already exists and can be reused, and what is missing.
+- For each part of the report: the exact existing file or module you will extend or copy the pattern from, or a short reason there is none.
 - Proposed module and file layout, following existing conventions.
+- A short "what I will implement / what I will not" list.
 - Data model changes (migrations) if any: store the raw Availity response (JSON), the request, a timestamp, a status, and the link to patient, policy and date of service.
 - API design (our own endpoints) and the frontend screen.
 - Test plan.
@@ -146,7 +156,7 @@ Source key: **API** = Availity coverage response (field paths unverified), **OUR
 ## Questions you must ask me before implementing (add any more you find)
 
 1. Where should the plan and new module live, and should the existing Availity code be reused or replaced?
-2. Which database table holds policy and claim (HCFA) data, and which fields map to the mandatory request fields?
+2. Is there an existing "pull from Availity" page or flow that this report should extend, and which one? Which database table holds policy and claim (HCFA) data, and which fields map to the mandatory request fields?
 3. How is the organization (surgical center) NPI and tax ID stored, and is there one record per center?
 4. Which Availity IDs (customer, submitter, organization) are already stored, and where?
 5. Should the stored raw response contain patient data, and what is the retention rule?
