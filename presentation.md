@@ -111,7 +111,7 @@ Service type codes ([X12 list](https://stedi.com/edi/x12-004050/element/1365)): 
 | `serviceLines[]` (code, charge, units, dates, diagnosis pointers) | HCFA 24A to 24G |
 | `customerIdentifier`, `payerIdentifier` | Availity account; payer mapping |
 
-**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. The `type` list also has FC (facility claim), which may be the institutional route. All unverified: ask (Q2.1, Q2.2).
+**Gaps in the sample:** no modifier field, no rendering or referring provider, no prior authorization number, no secondary-payer data, no institutional (837I) request. The `type` list also has FC (facility claim), which may be the institutional route. All unverified: ask (Q2.2, Q2.3).
 
 ---
 
@@ -298,9 +298,10 @@ Block the call and send the case back to a person when any field above is empty,
 - [ ] **1.4** For a dependent patient, which subscriber fields (name, birth date, member ID) must we send to `/coverages`, and does each payer need different ones?
 
 **2. Claims**
-- [ ] **2.1** Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
-- [ ] **2.2** How do we resubmit, replace or void a claim?
-- [ ] **2.3** We want to use the claim validation call (`POST /payment-accuracy/x12/edits`), but we do not understand its request, so please explain it simply, field by field. We send a `payload` that looks like raw X12 (`ISA*00*...`). How do we produce that payload: do we build the 837 file ourselves, or does Availity create it from our claim JSON? What exactly goes in `payload`? What are `traceIdentifier` and `customerIdentifier`, and where do we get them? What is `payerIdentifier`, and what are the valid `lineOfBusiness` values? Which fields are mandatory (the sandbox complained when `traceId` and `formatType` were missing)? What does the response return, and how do we use it before sending a claim? A worked example would help.
+- [ ] **2.1** Do you accept claims only as X12 837 files over SFTP, or also through the claims API (JSON)? Is this the same for every payer?
+- [ ] **2.2** Does `POST /claims` accept modifiers, rendering and referring providers, prior authorization numbers and secondary-payer data?
+- [ ] **2.3** How do we resubmit, replace or void a claim?
+- [ ] **2.4** We want to use the claim validation call (`POST /payment-accuracy/x12/edits`), but we do not understand its request, so please explain it simply, field by field. We send a `payload` that looks like raw X12 (`ISA*00*...`). How do we produce that payload: do we build the 837 file ourselves, or does Availity create it from our claim JSON? What exactly goes in `payload`? What are `traceIdentifier` and `customerIdentifier`, and where do we get them? What is `payerIdentifier`, and what are the valid `lineOfBusiness` values? Which fields are mandatory (the sandbox complained when `traceId` and `formatType` were missing)? What does the response return, and how do we use it before sending a claim? A worked example would help.
 
 **3. Eligibility**
 - [ ] **3.1** Which fields are required versus optional in `POST /coverages`, and what do responses look like?
@@ -325,7 +326,14 @@ Block the call and send the case back to a person when any field above is empty,
 - [ ] **7.2** Is any sandbox allowed to hold real patient data?
 - [ ] **7.3** Can we get the Extend API specification?
 
-**8. Support and coordination**
-- [ ] **8.1** When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
-- [ ] **8.2** What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
-- [ ] **8.3** Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
+**8. Environments and approach**
+- [ ] **8.1** Is the Extend sandbox the only test environment available to us, or is there another QA or UAT environment? We understand SFTP has no test environment; please confirm.
+- [ ] **8.2** Is the API format in the documentation and the sandbox (paths, request and response fields, status codes, error format) the same as production? Please list any differences, such as base URL, token lifetime, rate limits, or canned versus live payer data.
+- [ ] **8.3** We are building our own platform on the Extend sandbox. Is that the best way to develop, or should we do something else (for example EDI test files, a certification or onboarding program)? What else should we read or use: documentation, guides, sample code, checklists?
+
+**9. Support and coordination**
+- [ ] **9.1** When new doubts come up during development, who do we contact: a named technical contact or account manager, a support portal, or a shared channel? How do we raise a ticket?
+- [ ] **9.2** What response time should we expect for development and integration questions, and is there a different, faster path for production issues such as rejected claims or an outage?
+- [ ] **9.3** Is there a developer community, status page or change notice (for example for Early Access changes to Extend) that we should follow?
+
+**Scheduling:** once we have the responses, we would like a call with the Availity engineers, preferably tomorrow or the day after. Otherwise, 14 to 17 December. Our full team will attend.
