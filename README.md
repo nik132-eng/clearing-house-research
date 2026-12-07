@@ -10,6 +10,7 @@ Research and reference implementation for integrating our medical billing platfo
 | `docs/cursor-prompt-eligibility-report.md` | Prompt for Cursor Composer: inspect the main app, plan and build the eligibility benefit report |
 | `docs/cursor-prompt-eligibility-report-second.md` | Second Cursor prompt: answers to the plan questions, re-pull rule, PDF, template values, sample responses, build order |
 | `docs/cursor-prompt-eligibility-report-third.md` | Third Cursor prompt: hardcoded request list, response-driven report, collection as contract, redesigned report and PDF |
+| `docs/cursor-prompt-eligibility-report-fourth.md` | Fourth Cursor prompt: portal-matching layout, service type panels and meanings, provider auto-fill, request constants, API activity panel, PDF |
 | `docs/availity-integration-brief.md` | One-page brief: requirements, plan, findings, and the questions to confirm with Availity |
 | `docs/eligibility-guide.md` | End-to-end guide: how to run an eligibility check (270/271) with Availity and build the eligibility report |
 | `docs/field-dictionary.md` | Every request field: meaning, format, and where to get it in the billing system |
